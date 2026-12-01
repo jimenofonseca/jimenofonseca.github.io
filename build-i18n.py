@@ -74,7 +74,9 @@ def source_pages():
         if os.path.isdir(os.path.join(ROOT, d)) and os.path.exists(os.path.join(ROOT, p)):
             pages.append(p)
     pages = [p for p in pages if p not in PRIVATE]
-    return sorted([p for p in pages if '<meta http-equiv="refresh"' not in read(p)]
+    # Other StatiCrypt pages (e.g. /CVR/, built by build-cv.py) are English-only ciphertext.
+    return sorted([p for p in pages if '<meta http-equiv="refresh"' not in read(p)
+                   and 'staticrypt-html' not in read(p)]
                   + sorted(PRIVATE))
 
 

@@ -56,6 +56,7 @@ markup.
 ├── art/                        # Library — ENCRYPTED (StatiCrypt output; source in private-src/)
 ├── de/                         # GENERATED. Never hand-edit; run build-i18n.py
 ├── projects/                   # redirect stub → / (see "Old URLs")
+├── CVR/                        # ENCRYPTED CV for one application (build-cv.py; see "The /CVR/ page")
 ├── _old/                       # UNPUBLISHED (Jekyll underscore rule)
 │   ├── retired-pages/          #   the nine-page site, archived intact
 │   └── …                       #   plus the original Jekyll site
@@ -70,6 +71,7 @@ markup.
 ├── i18n.js                     # EN/DE copy — 31 keys each. Build input only
 ├── build-gallery.py            # Photo pipeline → writes into private-src/art/index.html
 ├── build-i18n.py               # Generates de/ from the EN pages + i18n.js
+├── build-cv.py                 # Encrypts private-src/<CV>.pdf into CVR/index.html
 ├── appendix-og-image.py        # Regenerates assets/og-image.jpg
 ├── validate.js                 # Site checks — CI runs this on every push
 ├── sitemap.xml                 # Intro only (EN + DE); Library and the stub excluded
@@ -579,6 +581,34 @@ Uses macOS native `sips`, no ImageMagick. `_originals/` is gitignored.
 Library's plaintext source), so run `build-i18n.py` after it to re-encrypt.
 If you ever restore `/photography/`, move the target back, or the generator
 silently updates a page nobody serves.
+
+### The /CVR/ page (password-protected CV)
+
+`jimenofonseca.com/CVR` serves a German CV for a job
+application (Dec 2026); the company is deliberately not named in tracked files. **The PDF is never committed as a file** — the repo
+is public, so a `.pdf` under the site root would be downloadable by anyone,
+password page or not, and would stay in git history forever.
+`build-cv.py` base64-embeds the PDF in a small page, StatiCrypt-encrypts it
+into `CVR/index.html`, and the decrypted page rebuilds the PDF as a blob for
+an inline viewer plus a *PDF herunterladen* link.
+
+| File | What |
+|---|---|
+| `private-src/cv.pdf` | the CV — gitignored (`PDF` in `build-cv.py`) |
+| `private-src/.cv-password` | its password — gitignored, **separate from the Library's**. Never write it into a tracked file |
+| `CVR/index.html` | ciphertext, ~950 KB, committed. Never hand-edit |
+
+To swap the CV: replace the PDF (or point `PDF` at a new name), run
+`python3 build-cv.py`, commit `CVR/`. The page is German, English-only in
+the sense that there is no `/de/CVR/`: `build-i18n.py` skips any
+`staticrypt-html` page not in its own `PRIVATE` set, and `validate.js`
+skips it too. It is noindex (in the prompt page, inserted after encryption)
+and not in `sitemap.xml`. The URL is case-sensitive — `/cvr` is a 404.
+
+⚠ **Run `build-i18n.py` only when something changed** — every run
+re-encrypts the Library with fresh randomness, so it shows a diff on
+`art/` and `de/art/` even when nothing did. Revert those with
+`git checkout -- art/index.html de/art/index.html` if that is all it is.
 
 ### Adding a new page
 
